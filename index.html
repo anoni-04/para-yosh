@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1612 · Cosas bonitas para ti</title>
+  <style>
+    :root {
+      --bg: #050509;
+      --panel: rgba(14, 14, 24, 0.88);
+      --border: rgba(253, 224, 71, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --rose: #fb7185;
+      --gold: #fbbf24;
+      --champagne: #fde68a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(251, 113, 133, 0.18), transparent 45%),
+        radial-gradient(circle at 84% 84%, rgba(251, 191, 36, 0.16), transparent 48%),
+        radial-gradient(circle at 50% 100%, rgba(192, 132, 252, 0.1), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .snow-flowers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .flake {
+      position: absolute;
+      top: -45px;
+      animation: snowFall linear infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.18));
+      user-select: none;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-45px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translateY(52vh) translateX(28px) rotate(180deg); }
+      100% { transform: translateY(112vh) translateX(-22px) rotate(360deg); opacity: 0.15; }
+    }
+
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: clamp(20px, 4vw, 34px) clamp(15px, 4vw, 26px);
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255,255,255,0.09);
+      animation: cardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.active { display: block; }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.3s ease; }
+
+    h1, h2 {
+      margin: 0 0 12px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: linear-gradient(95deg, #ffffff, #fda4af, var(--champagne));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p { margin: 0 0 14px; color: var(--muted); line-height: 1.65; }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-glow {
+      background: linear-gradient(135deg, #e11d48, #fb7185, #d97706);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      border: 1px solid rgba(253, 230, 138, 0.25);
+    }
+    .btn-blink { animation: blinkGlow 1.3s ease-in-out infinite; }
+    @keyframes blinkGlow {
+      0%, 100% { opacity: 1; box-shadow: 0 0 28px rgba(251, 191, 36, 0.58); }
+      50% { opacity: 0.45; box-shadow: 0 0 6px rgba(251, 191, 36, 0.12); }
+    }
+
+    .pin-input {
+      width: 100%;
+      max-width: 240px;
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(251, 113, 133, 0.5);
+      background: rgba(5, 5, 10, 0.9);
+      color: #fff;
+      font-size: 1.45rem;
+      text-align: center;
+      letter-spacing: 10px;
+      outline: none;
+      margin: 10px 0 18px;
+    }
+    .pin-input:focus { border-color: var(--gold); box-shadow: 0 0 28px rgba(251, 191, 36, 0.28); }
+    .error { color: #fda4af; font-size: 0.9rem; min-height: 22px; margin-top: 12px; }
+
+    .loader-stage {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 22px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .halo-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent, #fb7185, #fbbf24, transparent);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      animation: spin 1.1s linear infinite;
+    }
+    .halo-inner {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: conic-gradient(from 180deg, transparent, #fde68a, #fb7185, transparent);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: spinReverse 1.7s linear infinite;
+    }
+    .loader-core { font-size: 1.75rem; animation: pulseCore 1.4s ease-in-out infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulseCore { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.12); } }
+    .load-bar {
+      width: 100%;
+      max-width: 310px;
+      height: 6px;
+      margin: 14px auto 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .load-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fb7185, #fbbf24);
+      animation: fillLong 4.8s linear forwards;
+    }
+    @keyframes fillLong { to { width: 100%; } }
+
+    .solo-phrase {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.3rem, 3.7vw, 1.75rem);
+      font-style: italic;
+      color: #fff1f2;
+      line-height: 1.58;
+      padding: 16px 8px;
+      margin: 6px 0 26px;
+      text-shadow: 0 0 26px rgba(251, 113, 133, 0.42);
+    }
+
+    .phrase-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      border-radius: 24px;
+      padding: 22px;
+      margin: 14px 0;
+    }
+    .quote-meta {
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .quote-text {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.14rem;
+      color: #fff;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .player-box {
+      background: linear-gradient(145deg, rgba(251,191,36,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(253, 230, 138, 0.24);
+      border-radius: 24px;
+      padding: 18px;
+      margin: 14px 0 22px;
+      text-align: center;
+    }
+    .song-counter {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--champagne);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .current-song-title {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 4px 0 12px;
+    }
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #09090f;
+      border: 1px solid rgba(253,230,138,.22);
+      margin-top: 14px;
+    }
+    .video-frame-wrap video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      background: #000;
+    }
+    .video-status {
+      font-size: 0.82rem;
+      color: #fda4af;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .puzzle-wrap {
+      background: radial-gradient(circle at top, rgba(251, 113, 133, 0.16), rgba(10, 10, 18, 0.72));
+      border: 1.5px solid rgba(253, 230, 138, 0.34);
+      border-radius: 26px;
+      padding: 22px 16px;
+      margin-top: 14px;
+    }
+    .puzzle-progress {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--champagne);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+    .puzzle-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-width: 240px;
+      width: min(100%, 240px);
+      margin: 12px auto;
+      padding: 7px;
+      border-radius: 17px;
+      background: rgba(5, 5, 10, 0.86);
+      border: 1px solid rgba(253, 230, 138, 0.2);
+    }
+    .slot {
+      aspect-ratio: 1 / 1;
+      border: 1.5px dashed rgba(253, 230, 138, 0.38);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.48);
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .slot.highlight { border-color: var(--gold); background: rgba(251, 191, 36, 0.15); transform: scale(1.03); }
+    .slot.filled { border-style: solid; border-color: rgba(251, 113, 133, 0.85); padding: 0; overflow: hidden; box-shadow: 0 0 18px rgba(251, 113, 133, 0.25); }
+    .slot svg, .tile svg { width: 100%; height: 100%; display: block; }
+
+    .tray-title { font-size: 0.86rem; color: var(--champagne); margin-top: 10px; }
+    .tray {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-width: 240px;
+      width: min(100%, 240px);
+      margin: 9px auto 0;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(251, 113, 133, 0.52);
+      cursor: grab;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .tile:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(251, 113, 133, 0.28); border-color: var(--gold); }
+    .tile.selected { outline: 2.5px solid var(--gold); transform: scale(1.04); }
+    .tile.used { opacity: 0.16; pointer-events: none; transform: scale(0.94); }
+
+    .surprises-wrap { display: none; margin-top: 14px; text-align: center; }
+    .surprises-wrap.show { display: block; animation: cardEnter 0.4s ease; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .lock-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+      border: 1.5px solid rgba(253, 230, 138, 0.4);
+      border-radius: 24px;
+      padding: 26px 18px;
+      cursor: pointer;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.4);
+    }
+    .lock-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(251, 113, 133, 0.85);
+      box-shadow: 0 16px 36px rgba(225, 29, 72, 0.28);
+    }
+    .lock-card.chosen {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.18), rgba(225, 29, 72, 0.12));
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.4);
+      transform: scale(1.02);
+    }
+    .lock-card.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+      filter: grayscale(0.4);
+    }
+    .lock-card .card-title {
+      font-weight: 800;
+      color: #fff;
+      font-size: 1.12rem;
+      line-height: 1.4;
+    }
+
+    .heart-divider {
+      color: #fb7185;
+      letter-spacing: .45em;
+      margin: 8px 0 14px;
+      text-shadow: 0 0 18px rgba(251,113,133,.7);
+      animation: heartBeat 1.8s ease-in-out infinite;
+    }
+    @keyframes heartBeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    @media (max-width: 480px) {
+      body { padding: 8px; align-items: flex-start; }
+      .screen { border-radius: 23px; padding: 22px 14px; margin: 6px 0; }
+      .phrase-card, .player-box { padding: 15px 12px; }
+      .quote-text { font-size: 1.02rem; min-height: 78px; }
+      .puzzle-wrap { padding: 15px 10px; }
+      .puzzle-board, .tray { width: min(100%, 224px); }
+      .btn { padding: 11px 16px; font-size: .9rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(160deg, #171525, #0e0e18);
+      border: 1.5px solid rgba(253, 230, 138, 0.55);
+      border-radius: 28px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 26px 65px rgba(0,0,0,0.9);
+      animation: cardEnter 0.32s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-flowers" id="snow"></div>
+
+  <!-- 1. CLAVE -->
+  <section class="screen active" id="s-lock">
+    <h1>Clave</h1>
+    <div class="heart-divider">♡ ✦ ♡</div>
+    <p>Solo tú sabes cómo entrar</p>
+    <input class="pin-input" type="password" id="pin" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off" />
+    <div><button class="btn btn-glow" type="button" onclick="checkPin()">Entrar</button></div>
+    <div class="error" id="pin-err"></div>
+  </section>
+
+  <!-- 2. CARGANDO -->
+  <section class="screen" id="s-loading">
+    <h2>Cargando cosas bonitas para ti</h2>
+    <div class="loader-stage">
+      <div class="halo-outer"></div>
+      <div class="halo-inner"></div>
+      <div class="loader-core">💐</div>
+    </div>
+    <div class="load-bar"><div class="load-fill"></div></div>
+  </section>
+
+  <!-- 3. BIENVENIDA -->
+  <section class="screen" id="s-welcome">
+    <div class="heart-divider">♡ ✧ ♡</div>
+    <p class="solo-phrase">No sé en qué momento te volviste esa personita que consigue mejorar un día sin siquiera intentarlo. Solo sé que hay algo en ti que me da curiosidad, me inspira ternura y me deja con ganas de descubrirte un poquito más. No quiero adelantarnos a nada; me basta con la ilusión de poder regalarte sonrisas y momentos bonitos.</p>
+    <button class="btn btn-glow btn-blink" type="button" onclick="initQuotesScreen(); go('s-dedication')">Continuar</button>
+  </section>
+
+  <!-- 4. FRASES (16 pensamientos) -->
+  <section class="screen" id="s-dedication">
+    <h2>Cosas bonitas para ti</h2>
+
+    <div class="phrase-card">
+      <div class="quote-meta" id="quote-meta">1 de 16</div>
+      <div class="quote-text" id="quote-box"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-ghost" type="button" id="next-quote-btn" onclick="nextQuote()">Siguiente ✦</button>
+        <button class="btn btn-ghost" type="button" onclick="toggleSecretNote()">Nota secreta 💌</button>
+      </div>
+      <div id="secret-note" style="font-size:0.88rem; color:var(--champagne); margin-top:12px; min-height:20px;"></div>
+    </div>
+
+    <button class="btn btn-glow btn-blink" type="button" id="go-videos-btn" style="display:none; margin-top:14px;" onclick="initVideosScreen(); go('s-videos')">
+      Siguiente sorpresa →
+    </button>
+  </section>
+
+  <!-- 5. VIDEOS (5 canciones en secuencia) -->
+  <section class="screen" id="s-videos">
+    <h2>Cinco canciones que me hacen pensar en ti 💗</h2>
+    <div class="player-box">
+      <div class="song-counter" id="song-counter">1 de 5</div>
+      <div class="current-song-title" id="current-song-title">Aprender a Quererte · </div>
+      <div class="video-frame-wrap">
+        <video id="morat-video-player" controls playsinline preload="metadata">
+          <source id="morat-video-source" src="./canciones/aprender-a-quererte.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="video-status" id="video-status"></div>
+      <button class="btn btn-glow" type="button" id="discover-song-btn" style="margin-top:12px;">Siguiente canción</button>
+    </div>
+
+    <button class="btn btn-glow btn-blink" type="button" id="go-prizes-btn" style="display:none; margin-top:14px;" onclick="openPrizesScreen()">
+      Ver siguiente sorpresa →
+    </button>
+  </section>
+
+  <!-- 6. ROMPECABEZAS Y DECISIÓN FINAL -->
+  <section class="screen" id="s-prizes">
+    <h2 id="prizes-heading">Estas sorpresas son por ser bonita</h2>
+
+    <div class="puzzle-wrap" id="puzzle-wrap">
+      <div style="font-family:Georgia,serif; font-weight:700; color:var(--champagne); font-size:1.15rem;">Arma el rompecabezas</div>
+      <div class="puzzle-progress" id="puzzle-progress">0 / 9 piezas</div>
+      <p style="font-size:.82rem; margin:7px 0 0;">Mira los numeritos del tablero para guiarte. 💗</p>
+
+      <div class="puzzle-board" id="puzzle-board"></div>
+      <div class="tray-title">Toca una pieza y luego su espacio (o arrástrala). 💐</div>
+      <div class="tray" id="puzzle-tray"></div>
+      <div id="puzzle-msg" style="font-size:0.86rem; color:#fda4af; min-height:22px; margin-top:10px;"></div>
+    </div>
+
+    <div class="surprises-wrap" id="surprises-wrap">
+      <div class="heart-divider">♡ ✦ ♡</div>
+      <p style="color:var(--champagne); font-weight:700; text-align:center; font-size:1.05rem;">
+        Elige una respuesta:
+      </p>
+      <div class="grid" id="prizes-grid"></div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="rule-modal">
+    <div class="modal-card">
+      <div style="font-size:2.4rem; margin-bottom:8px;">🌹</div>
+      <h2>Te mereces todo lo bonito</h2>
+      <button class="btn btn-glow" type="button" onclick="closeRuleModal()">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+        const CONFIG = {
+      clave: "1612",
+      tuWhatsApp: "51917885978",
+      canciones: [
+        { file: "aprender-a-quererte.mp4", title: "Aprender a Quererte · " },
+        { file: "cuando-nadie-ve.mp4", title: "Cuando Nadie Ve · " },
+        { file: "a-donde-vamos.mp4", title: "A Dónde Vamos · " },
+        { file: "506.mp4", title: "506 · " },
+        { file: "amor-con-hielo.mp4", title: "Amor con Hielo · " }
+      ],
+      frasesMorat: [
+        "Como en Cuando Nadie Ve, hay cosas que no necesitan público: por ahora, me basta con que sepas que tu sonrisa me encanta",
+        "Si algo no se va de mi cabeza, no es una canción de Morat… eres tú después de aparecer en mi día",
+        "Con A Dónde Vamos de fondo, yo elegiría cualquier camino que nos regale una conversación más",
+        "Que lo nuestro no sea como Besos en Guerra: yo prefiero que las únicas batallas sean por elegir el postre",
+        "Morat pregunta Cómo Te Atreves… y yo todavía me pregunto cómo te atreves a ser tan bonita sin darte cuenta",
+        "Prometo que contigo no hay Amor con Hielo: si me das una oportunidad de conocerte, pondré calidez y buenas intenciones",
+        "Si algún día suena Debí Suponerlo, será porque debí suponer que alguien como tú podía alegrarme tanto el día",
+        "Eres como Mi Nuevo Vicio: apareces un ratito y me quedo con ganas de otra conversación",
+        "Aunque Morat se vaya hasta París, yo creo que una sonrisa tuya tiene más encanto que cualquier destino",
+        "No necesito un código 506 para llamarte especial; eso se nota sin tener que marcar ningún número",
+        "Con Salir con Vida de fondo, yo saldría feliz de cualquier plan sencillo si es contigo y hay risas de por medio",
+        "Si llega una Llamada Perdida, ojalá sea porque nos quedamos hablando tanto que se nos olvidó mirar el reloj",
+        "No voy a pedirte que te enamores de alguien más; solo quiero que me permitas mostrarte, sin apuros, lo bonito que puede ser conocerme",
+        "Como en Date La Vuelta, ojalá algún día la casualidad te haga mirar hacia donde estoy y nos regale un saludo",
+        "No quiero ser un segundo plato: prefiero ganarme un espacio en tus días con detalles sinceros y muchas sonrisas",
+        "Morat tiene Aprender a Quererte; yo empezaría por aprender tus gustos, tus historias y esas pequeñas cosas que te hacen única"
+      ],
+      sorpresas: [
+        {
+          titulo: "Podemos vernos y hablar",
+          wa: "Hola, elegí la opción: Podemos vernos y hablar"
+        },
+        {
+          titulo: "Necesito pensarlo",
+          wa: "Hola, elegí la opción: Necesito pensarlo"
+        }
+      ]
+    };
+
+    const FLOWERS = {
+      "s-lock": ["🌹", "🥀", "🌹", "✨"],
+      "s-loading": ["🌸", "💮", "🌸", "✦"],
+      "s-welcome": ["🌻", "🌼", "🌻", "✨"],
+      "s-dedication": ["🌷", "🪻", "🌷", "✦"],
+      "s-videos": ["🎵", "💗", "🎶", "✨"],
+      "s-prizes": ["💐", "🌹", "🌻", "🌸"]
+    };
+
+    function renderFlowers(id) {
+      const layer = document.getElementById("snow");
+      layer.innerHTML = "";
+      const set = FLOWERS[id] || ["🌹", "🌸"];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("div");
+        el.className = "flake";
+        el.textContent = set[i % set.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (16 + Math.random() * 16) + "px";
+        el.style.animationDuration = (6.2 + Math.random() * 6.5) + "s";
+        el.style.animationDelay = (-Math.random() * 9) + "s";
+        layer.appendChild(el);
+      }
+    }
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      renderFlowers(id);
+    }
+
+    document.getElementById("pin").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPin();
+    });
+
+    function checkPin() {
+      const input = document.getElementById("pin");
+      const err = document.getElementById("pin-err");
+      if (input.value.trim() !== CONFIG.clave) {
+        err.textContent = "Ese no es el número especial… intenta otra vez";
+        const card = document.getElementById("s-lock");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        return;
+      }
+      err.textContent = "";
+      go("s-loading");
+      setTimeout(() => {
+        initQuotesScreen();
+        go("s-welcome");
+      }, 4800);
+    }
+
+    let quoteIdx = 0;
+
+    function showQuote() {
+      const total = CONFIG.frasesMorat.length;
+      document.getElementById("quote-meta").textContent = `${quoteIdx + 1} de ${total}`;
+      document.getElementById("quote-box").textContent = CONFIG.frasesMorat[quoteIdx];
+
+      const nextBtn = document.getElementById("next-quote-btn");
+      const goVideosBtn = document.getElementById("go-videos-btn");
+      if (quoteIdx >= total - 1) {
+        nextBtn.style.display = "none";
+        goVideosBtn.style.display = "inline-flex";
+      } else {
+        nextBtn.style.display = "inline-flex";
+        goVideosBtn.style.display = "none";
+      }
+    }
+
+    function nextQuote() {
+      if (quoteIdx < CONFIG.frasesMorat.length - 1) {
+        quoteIdx++;
+        showQuote();
+      }
+    }
+
+    function initQuotesScreen() {
+      quoteIdx = 0;
+      showQuote();
+    }
+
+    const moratVideoPlayer = document.getElementById("morat-video-player");
+    const moratVideoSource = document.getElementById("morat-video-source");
+    const songCounterEl = document.getElementById("song-counter");
+    const currentSongTitleEl = document.getElementById("current-song-title");
+    const videoStatusEl = document.getElementById("video-status");
+    const goPrizesBtn = document.getElementById("go-prizes-btn");
+    const discoverBtn = document.getElementById("discover-song-btn");
+    let currentSongIdx = 0;
+
+    function loadSong(idx, autoplay) {
+      currentSongIdx = ((idx % CONFIG.canciones.length) + CONFIG.canciones.length) % CONFIG.canciones.length;
+      const song = CONFIG.canciones[currentSongIdx];
+      songCounterEl.textContent = `${currentSongIdx + 1} de ${CONFIG.canciones.length}`;
+      currentSongTitleEl.textContent = song.title;
+      videoStatusEl.textContent = "";
+      moratVideoPlayer.pause();
+      moratVideoSource.src = `./canciones/${song.file}`;
+      moratVideoPlayer.load();
+
+      if (currentSongIdx === CONFIG.canciones.length - 1) {
+        discoverBtn.style.display = "none";
+        goPrizesBtn.style.display = "inline-flex";
+      } else {
+        discoverBtn.style.display = "inline-flex";
+        goPrizesBtn.style.display = "none";
+      }
+
+      if (autoplay) moratVideoPlayer.play().catch(() => {});
+    }
+
+    moratVideoPlayer.addEventListener("error", () => {
+      const code = moratVideoPlayer.error ? moratVideoPlayer.error.code : 0;
+      const song = CONFIG.canciones[currentSongIdx];
+      if (code === 4) videoStatusEl.textContent = `Códec no compatible en ./canciones/${song.file}`;
+      else if (code === 2) videoStatusEl.textContent = `No se encontró ./canciones/${song.file}`;
+      else videoStatusEl.textContent = `Error ${code} al cargar ./canciones/${song.file}`;
+    });
+
+    moratVideoPlayer.addEventListener("loadeddata", () => { videoStatusEl.textContent = ""; });
+
+    moratVideoPlayer.addEventListener("ended", () => {
+      if (currentSongIdx < CONFIG.canciones.length - 1) {
+        loadSong(currentSongIdx + 1, true);
+      } else {
+        discoverBtn.style.display = "none";
+        goPrizesBtn.style.display = "inline-flex";
+      }
+    });
+
+    discoverBtn.addEventListener("click", () => loadSong(currentSongIdx + 1, true));
+
+    function initVideosScreen() {
+      loadSong(0, false);
+    }
+
+    const notes = [
+      "Si sonreíste un segundo, ya gané",
+      "Me gustas más de lo que me atrevo a admitir en voz alta",
+      "Cada canción suya me suena a ti"
+    ];
+    let noteIdx = 0;
+    function toggleSecretNote() {
+      document.getElementById("secret-note").textContent = notes[noteIdx % notes.length];
+      noteIdx++;
+    }
+
+    const bouquetSvgInner = `
+      <defs>
+        <linearGradient id="bgBouquet" x2="1" y2="1">
+          <stop stop-color="#fff1f2"/><stop offset="1" stop-color="#fce7f3"/>
+        </linearGradient>
+        <linearGradient id="paperBouquet" x2="0.8" y2="1">
+          <stop stop-color="#f9a8d4"/><stop offset="1" stop-color="#be185d"/>
+        </linearGradient>
+      </defs>
+      <rect width="900" height="900" rx="34" fill="url(#bgBouquet)"/>
+      <circle cx="120" cy="130" r="45" fill="#fff" opacity=".45"/>
+      <circle cx="770" cy="180" r="65" fill="#fff" opacity=".38"/>
+      <circle cx="740" cy="730" r="42" fill="#fff" opacity=".4"/>
+      <path d="M300 420 Q450 540 600 420 L710 790 Q450 880 190 790Z" fill="url(#paperBouquet)" stroke="#9d174d" stroke-width="9"/>
+      <path d="M300 470 Q450 570 600 470" fill="none" stroke="#fce7f3" stroke-width="12" opacity=".8"/>
+      <g stroke="#287a4b" stroke-width="18" stroke-linecap="round" fill="none">
+        <path d="M450 680 Q420 480 250 270"/>
+        <path d="M450 680 Q470 450 460 220"/>
+        <path d="M450 680 Q520 470 680 300"/>
+        <path d="M450 680 Q390 490 360 360"/>
+        <path d="M450 680 Q550 500 570 390"/>
+      </g>
+      <g fill="#4ade80" stroke="#287a4b" stroke-width="7">
+        <ellipse cx="320" cy="505" rx="75" ry="28" transform="rotate(28 320 505)"/>
+        <ellipse cx="570" cy="510" rx="78" ry="30" transform="rotate(-28 570 510)"/>
+        <ellipse cx="380" cy="580" rx="70" ry="26" transform="rotate(18 380 580)"/>
+        <ellipse cx="530" cy="590" rx="72" ry="27" transform="rotate(-18 530 590)"/>
+        <ellipse cx="260" cy="390" rx="65" ry="25" transform="rotate(35 260 390)"/>
+        <ellipse cx="650" cy="420" rx="65" ry="25" transform="rotate(-35 650 420)"/>
+      </g>
+      <g transform="translate(250 260)">
+        <g fill="#fb7185">
+          <ellipse cy="-52" rx="31" ry="58"/><ellipse cy="-52" rx="31" ry="58" transform="rotate(72)"/>
+          <ellipse cy="-52" rx="31" ry="58" transform="rotate(144)"/><ellipse cy="-52" rx="31" ry="58" transform="rotate(216)"/>
+          <ellipse cy="-52" rx="31" ry="58" transform="rotate(288)"/>
+        </g><circle r="27" fill="#fbbf24"/>
+      </g>
+      <g transform="translate(460 205)">
+        <g fill="#c084fc">
+          <ellipse cy="-52" rx="31" ry="58"/><ellipse cy="-52" rx="31" ry="58" transform="rotate(72)"/>
+          <ellipse cy="-52" rx="31" ry="58" transform="rotate(144)"/><ellipse cy="-52" rx="31" ry="58" transform="rotate(216)"/>
+          <ellipse cy="-52" rx="31" ry="58" transform="rotate(288)"/>
+        </g><circle r="27" fill="#fef3c7"/>
+      </g>
+      <g transform="translate(680 295)">
+        <g fill="#fda4af">
+          <ellipse cy="-52" rx="31" ry="58"/><ellipse cy="-52" rx="31" ry="58" transform="rotate(72)"/>
+          <ellipse cy="-52" rx="31" ry="58" transform="rotate(144)"/><ellipse cy="-52" rx="31" ry="58" transform="rotate(216)"/>
+          <ellipse cy="-52" rx="31" ry="58" transform="rotate(288)"/>
+        </g><circle r="27" fill="#fbbf24"/>
+      </g>
+      <g transform="translate(360 360)">
+        <g fill="#f43f5e">
+          <ellipse cy="-46" rx="28" ry="52"/><ellipse cy="-46" rx="28" ry="52" transform="rotate(72)"/>
+          <ellipse cy="-46" rx="28" ry="52" transform="rotate(144)"/><ellipse cy="-46" rx="28" ry="52" transform="rotate(216)"/>
+          <ellipse cy="-46" rx="28" ry="52" transform="rotate(288)"/>
+        </g><circle r="24" fill="#fde68a"/>
+      </g>
+      <g transform="translate(570 390)">
+        <g fill="#fbbf24">
+          <ellipse cy="-46" rx="28" ry="52"/><ellipse cy="-46" rx="28" ry="52" transform="rotate(72)"/>
+          <ellipse cy="-46" rx="28" ry="52" transform="rotate(144)"/><ellipse cy="-46" rx="28" ry="52" transform="rotate(216)"/>
+          <ellipse cy="-46" rx="28" ry="52" transform="rotate(288)"/>
+        </g><circle r="24" fill="#fff1f2"/>
+      </g>
+      <path d="M390 655 Q450 705 510 655 L535 715 Q450 755 365 715 Z" fill="#fbbf24" stroke="#b45309" stroke-width="6"/>
+    `;
+
+    function pieceSvg(index) {
+      const col = index % 3;
+      const row = Math.floor(index / 3);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${col * 300} ${row * 300} 300 300">${bouquetSvgInner}</svg>`;
+    }
+
+    const board = document.getElementById("puzzle-board");
+    const tray = document.getElementById("puzzle-tray");
+    const puzzleMsg = document.getElementById("puzzle-msg");
+    const puzzleProgress = document.getElementById("puzzle-progress");
+    let selectedPiece = null;
+    let placedTotal = 0;
+
+    for (let i = 0; i < 9; i++) {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.dataset.slot = String(i);
+      slot.textContent = String(i + 1);
+
+      slot.addEventListener("dragover", (e) => { e.preventDefault(); slot.classList.add("highlight"); });
+      slot.addEventListener("dragleave", () => slot.classList.remove("highlight"));
+      slot.addEventListener("drop", (e) => {
+        e.preventDefault();
+        slot.classList.remove("highlight");
+        tryPlace(Number(e.dataTransfer.getData("text/plain")), slot);
+      });
+      slot.addEventListener("click", () => {
+        if (selectedPiece !== null) tryPlace(selectedPiece, slot);
+      });
+      board.appendChild(slot);
+    }
+
+    const trayOrder = [0, 1, 2, 5, 4, 3, 6, 7, 8];
+    trayOrder.forEach((id) => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.draggable = true;
+      tile.dataset.id = String(id);
+      tile.innerHTML = pieceSvg(id);
+
+      tile.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", String(id));
+        selectedPiece = id;
+      });
+      tile.addEventListener("click", () => {
+        document.querySelectorAll(".tile").forEach((t) => t.classList.remove("selected"));
+        tile.classList.add("selected");
+        selectedPiece = id;
+        puzzleMsg.textContent = `Toca el espacio #${id + 1} en el tablero`;
+      });
+      tray.appendChild(tile);
+    });
+
+    function tryPlace(id, slot) {
+      if (slot.classList.contains("filled")) return;
+      if (Number(slot.dataset.slot) !== id) {
+        puzzleMsg.textContent = "Esa pieza va en otro espacio ✨";
+        return;
+      }
+      slot.classList.add("filled");
+      slot.innerHTML = pieceSvg(id);
+      const tile = tray.querySelector(`.tile[data-id="${id}"]`);
+      if (tile) tile.classList.add("used");
+      selectedPiece = null;
+      placedTotal++;
+      puzzleProgress.textContent = `${placedTotal} / 9 piezas`;
+      puzzleMsg.textContent = "";
+
+      if (placedTotal === 9) {
+        setTimeout(() => {
+          document.getElementById("puzzle-wrap").style.display = "none";
+          document.getElementById("prizes-heading").style.display = "none";
+          document.getElementById("surprises-wrap").classList.add("show");
+        }, 320);
+      }
+    }
+
+    const grid = document.getElementById("prizes-grid");
+    let alreadyChosen = false;
+
+    CONFIG.sorpresas.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "lock-card";
+      card.innerHTML = `<div class="card-title">${item.titulo}</div>`;
+      card.addEventListener("click", () => {
+        if (alreadyChosen) return;
+        alreadyChosen = true;
+        card.classList.add("chosen");
+        document.querySelectorAll(".lock-card").forEach((c, i) => {
+          if (i !== idx) c.classList.add("disabled");
+        });
+        const waUrl = `https://wa.me/${CONFIG.tuWhatsApp}?text=${encodeURIComponent(item.wa)}`;
+        setTimeout(() => {
+          window.location.href = waUrl;
+        }, 650);
+      });
+      grid.appendChild(card);
+    });
+
+    let ruleShown = false;
+    function openPrizesScreen() {
+      go("s-prizes");
+      if (!ruleShown) {
+        ruleShown = true;
+        document.getElementById("rule-modal").classList.add("open");
+      }
+    }
+    function closeRuleModal() {
+      document.getElementById("rule-modal").classList.remove("open");
+    }
+
+    renderFlowers("s-lock");
+  </script>
+</body>
+</html>
